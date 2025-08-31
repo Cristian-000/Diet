@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan de Dieta Semanal</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+        .container {
+            max-width: 100%;
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+        h1 {
+            text-align: center;
+            color: #4a4a4a;
+            margin-bottom: 20px;
+        }
+        .controls {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            color: #fff;
+            background-color: #007bff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .week-container {
+            margin-bottom: 30px;
+        }
+        h2 {
+            text-align: center;
+            background-color: #e2e2e2;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .table-responsive {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0 auto;
+        }
+        thead {
+            background-color: #007bff;
+            color: #fff;
+        }
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+        th {
+            text-transform: uppercase;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        @media (max-width: 600px) {
+            table, thead, tbody, th, td, tr {
+                display: block;
+            }
+            thead tr {
+                position: absolute;
+                top: -9999px;
+                left: -9999px;
+            }
+            tr {
+                border: 1px solid #ccc;
+                margin-bottom: 15px;
+                border-radius: 8px;
+                overflow: hidden;
+            }
+            td {
+                border: none;
+                border-bottom: 1px solid #eee;
+                position: relative;
+                padding-left: 50%;
+                text-align: right;
+            }
+            td:before {
+                content: attr(data-label);
+                position: absolute;
+                left: 10px;
+                width: calc(50% - 20px);
+                white-space: nowrap;
+                font-weight: bold;
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Mi Plan de Dieta Semanal</h1>
+
+    <div class="controls">
+        <button id="generateBtn">Generar Dieta Aleatoria</button>
+    </div>
+
+    <div id="diet-container"></div>
+</div>
+
+<script>
+    const comidas = {
+        desayuno: [
+            'Banana y manzana',
+            'Ensalada de frutas',
+            'Uvas y durazno',
+            'Kiwi y frutillas'
+        ],
+        almuerzo: {
+            proteina: [
+                'Pechuga de pollo a la plancha',
+                'Milanesa de cerdo al horno',
+                'Bife de res a la plancha',
+                'Hamburguesas caseras de carne magra',
+                'Atún enlatado con limón'
+            ],
+            vegetales: [
+                'Brócoli al vapor y zanahoria',
+                'Ensalada de espinacas y tomate',
+                'Salteado de zucchini y cebolla',
+                'Ensalada de lechuga y pimientos',
+                'Puré de calabaza',
+                'Acelga y espinaca cocidas'
+            ],
+            carbohidratos: [
+                'Arroz integral (1/2 taza)',
+                'Papa al horno',
+                'Lentejas (1/2 taza)',
+                'Quinoa (1/2 taza)',
+                'Batata (camote) al horno'
+            ]
+        },
+        merienda: [
+            'Naranja y pera',
+            'Banana',
+            'Manzana',
+            'Ensalada de frutas'
+        ]
+    };
+
+    function getRandomItem(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function generateRandomWeek() {
+        const week = [];
+        const diasSemana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+        
+        for (const dia of diasSemana) {
+            week.push({
+                dia: dia,
+                desayuno: getRandomItem(comidas.desayuno),
+                almuerzo: `${getRandomItem(comidas.almuerzo.proteina)} con ${getRandomItem(comidas.almuerzo.vegetales)} y ${getRandomItem(comidas.almuerzo.carbohidratos)}`,
+                merienda: getRandomItem(comidas.merienda)
+            });
+        }
+        return week;
+    }
+
+    function generateDietPlan() {
+        const weeks = [];
+        for (let i = 0; i < 4; i++) {
+            weeks.push(generateRandomWeek());
+        }
+        return weeks;
+    }
+
+    function renderDietTable(dietPlan) {
+        const container = document.getElementById('diet-container');
+        container.innerHTML = ''; // Borra la tabla anterior
+
+        dietPlan.forEach((week, index) => {
+            const weekDiv = document.createElement('div');
+            weekDiv.className = 'week-container';
+            weekDiv.innerHTML = `<h2>Semana ${index + 1}</h2>`;
+
+            const tableResponsiveDiv = document.createElement('div');
+            tableResponsiveDiv.className = 'table-responsive';
+
+            const table = document.createElement('table');
+            const thead = document.createElement('thead');
+            thead.innerHTML = '<tr><th>Día</th><th>Desayuno</th><th>Almuerzo</th><th>Merienda</th></tr>';
+            table.appendChild(thead);
+
+            const tbody = document.createElement('tbody');
+            week.forEach(day => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td data-label="Día">${day.dia}</td>
+                    <td data-label="Desayuno">${day.desayuno}</td>
+                    <td data-label="Almuerzo">${day.almuerzo}</td>
+                    <td data-label="Merienda">${day.merienda}</td>
+                `;
+                tbody.appendChild(row);
+            });
+            table.appendChild(tbody);
+            tableResponsiveDiv.appendChild(table);
+            weekDiv.appendChild(tableResponsiveDiv);
+            container.appendChild(weekDiv);
+        });
+    }
+
+    function loadDiet() {
+        const storedDiet = localStorage.getItem('dietPlan');
+        if (storedDiet) {
+            renderDietTable(JSON.parse(storedDiet));
+        } else {
+            const newDiet = generateDietPlan();
+            localStorage.setItem('dietPlan', JSON.stringify(newDiet));
+            renderDietTable(newDiet);
+        }
+    }
+
+    document.getElementById('generateBtn').addEventListener('click', () => {
+        const newDiet = generateDietPlan();
+        localStorage.setItem('dietPlan', JSON.stringify(newDiet));
+        renderDietTable(newDiet);
+    });
+
+    // Cargar la dieta al inicio
+    document.addEventListener('DOMContentLoaded', loadDiet);
+</script>
+
+</body>
+</html>
